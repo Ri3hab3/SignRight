@@ -240,6 +240,16 @@
       "source": "/1099-k-2026-changes.html",
       "destination": "/1099-k-2026-changes",
       "permanent": true
+    },
+    {
+      "source": "/dubai-visa.html",
+      "destination": "/dubai-visa",
+      "permanent": true
+    },
+    {
+      "source": "/dubai-visa-requirements.html",
+      "destination": "/dubai-visa-requirements",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -626,6 +636,14 @@
     {
       "source": "/1099-k-2026-changes",
       "destination": "/1099-k-2026-changes.html"
+    },
+    {
+      "source": "/dubai-visa",
+      "destination": "/dubai-visa.html"
+    },
+    {
+      "source": "/dubai-visa-requirements",
+      "destination": "/dubai-visa-requirements.html"
     }
   ],
   "headers": [
