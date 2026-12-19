@@ -50,8 +50,9 @@ module.exports = async (req, res) => {
 // Email alert via Resend. Env: RESEND_API_KEY, NOTIFY_EMAIL, optional NOTIFY_FROM.
 // Fail-soft: the lead is already saved, so an email error never fails the request.
 async function notify(row) {
-  const key = process.env.RESEND_API_KEY, to = process.env.NOTIFY_EMAIL;
-  if (!key || !to) return;
+  const key = process.env.RESEND_API_KEY;
+  const to = process.env.NOTIFY_EMAIL || 'bhardwajrishab000@gmail.com';
+  if (!key) return;
   const text = [
     'New Dubai visa request',
     'Name: ' + row.name, 'Email: ' + row.email, 'Phone: ' + row.phone,
