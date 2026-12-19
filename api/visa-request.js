@@ -40,11 +40,33 @@ module.exports = async (req, res) => {
       body: JSON.stringify(row),
     });
     if (!r.ok) return res.status(502).json({ error: 'Could not save your request. Please try again.' });
+    await notify(row);
     return res.status(200).json({ ok: true });
   } catch (e) {
     return res.status(502).json({ error: 'Could not save your request. Please try again.' });
   }
 };
+
+// Email alert via Resend. Env: RESEND_API_KEY, NOTIFY_EMAIL, optional NOTIFY_FROM.
+// Fail-soft: the lead is already saved, so an email error never fails the request.
+async function notify(row) {
+  const key = process.env.RESEND_API_KEY, to = process.env.NOTIFY_EMAIL;
+  if (!key || !to) return;
+  const text = [
+    'New Dubai visa request',
+    'Name: ' + row.name, 'Email: ' + row.email, 'Phone: ' + row.phone,
+    'Nationality: ' + row.nationality, 'Travellers: ' + row.travellers,
+    'Dates: ' + row.arrive + ' to ' + row.depart, 'Visa type: ' + row.visa_type,
+    'Notes: ' + (row.notes || '-'),
+  ].join('\n');
+  try {
+    await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: process.env.NOTIFY_FROM || 'onboarding@resend.dev', to: [to], reply_to: row.email, subject: 'Dubai visa request: ' + row.name + ' (' + row.travellers + ')', text }),
+    });
+  } catch (e) { /* ignore */ }
+}
 
 function safeParse(s) { try { return JSON.parse(s); } catch (e) { return {}; } }
 function bad(res, error) { return res.status(400).json({ error }); }
